@@ -39,7 +39,9 @@ LinkedIn・X・Facebook・YOUTRUST・メルマガなどへの投稿用に、GA4�
 
 ## 動作要件
 
-単一のHTMLファイルで完結します。モダンブラウザで開くだけで動作し、サーバーやビルド環境は不要です。
+`index.html` と `fonts/` だけで完結します。モダンブラウザで開くだけで動作し、サーバーやビルド環境は不要です。
+
+フォントは Zen Maru Gothic を `fonts/` に同梱しています ( SIL Open Font License 1.1 / `fonts/OFL.txt` )。外部からの読み込みはありません。
 
 ---
 
