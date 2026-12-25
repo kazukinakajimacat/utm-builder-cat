@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UTM Builder — 流入計測URL作成ツール</title>
 <meta name="description" content="LinkedIn・X・Facebook・メルマガ等への投稿用にUTMパラメータ付きURLを生成する無料ツール。GA4対応。">
+<link rel="icon" href="icons/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="fonts/zen-maru-gothic.css">
 <style>
 :root {
@@ -89,8 +92,9 @@ h3 { font-size: var(--font-lg); font-weight: 700; line-height: var(--leading-lg)
 
 .page { width: min(calc(100% - (var(--gutter) * 2)), var(--content)); margin: 0 auto; }
 .site-header { padding: var(--space-4) 0 var(--space-5); border-bottom: var(--border) solid var(--line); }
-.brandline { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
-.brand-mark { display: inline-flex; min-height: 35px; align-items: center; padding: var(--space-2) var(--space-3); border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent); font-size: var(--font-sm); font-weight: 900; letter-spacing: .12em; }
+.brandline { display: grid; gap: var(--space-2); margin-bottom: var(--space-2); }
+.brand { display: flex; align-items: center; gap: var(--space-2); color: var(--ink); font-size: var(--font-lg); font-weight: 900; line-height: var(--leading-lg); }
+.brand img { display: block; flex: none; }
 .sub { max-width: var(--measure); color: var(--muted); font-size: var(--font-md); }
 
 .workspace { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); align-items: start; gap: var(--space-4); padding: var(--space-5) 0; }
@@ -174,7 +178,6 @@ footer { padding: var(--space-5) 0 var(--space-6); color: var(--muted); font-siz
 @media (max-width: 600px) {
   :root { --gutter: 16px; --font-xl: 24px; --font-display: 32px; }
   .site-header { padding-top: var(--space-3); }
-  .brandline { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
   .channel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .other-input.show { grid-template-columns: 1fr; }
   .campaign-row { grid-template-columns: 1fr; }
@@ -193,7 +196,7 @@ footer { padding: var(--space-5) 0 var(--space-6); color: var(--muted); font-siz
 <div class="page">
   <header class="site-header">
     <div class="brandline">
-      <span class="brand-mark">UTM</span>
+      <p class="brand"><img src="icons/logo-mark.svg" alt="" width="40" height="40">UTM Builder</p>
       <h1>流入計測URL作成ツール</h1>
     </div>
     <p class="sub">URLとチャネルを指定するだけで、GA4で識別できるトラッキングURLを生成します。</p>

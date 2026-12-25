@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="icons/logo-dark.svg">
+  <img src="icons/logo.svg" alt="UTM Builder" height="64">
+</picture>
+
 # 流入計測URL作成ツール ( UTM Builder )
 
 LinkedIn・X・Facebook・YOUTRUST・メルマガなどへの投稿用に、GA4で識別できるUTMパラメータ付きURLを生成するシンプルなWebツールです。
@@ -39,7 +44,7 @@ LinkedIn・X・Facebook・YOUTRUST・メルマガなどへの投稿用に、GA4�
 
 ## 動作要件
 
-`index.html` と `fonts/` だけで完結します。モダンブラウザで開くだけで動作し、サーバーやビルド環境は不要です。
+`index.html` と `fonts/`・`icons/` だけで完結します。モダンブラウザで開くだけで動作し、サーバーやビルド環境は不要です。
 
 フォントは Zen Maru Gothic を `fonts/` に同梱しています ( SIL Open Font License 1.1 / `fonts/OFL.txt` )。外部からの読み込みはありません。
 
