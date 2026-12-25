@@ -1,333 +1,292 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UTM Builder — 流入計測URL作成ツール</title>
 <meta name="description" content="LinkedIn・X・Facebook・メルマガ等への投稿用にUTMパラメータ付きURLを生成する無料ツール。GA4対応。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
-  :root {
-    --bg: #fafaf7;
-    --surface: #ffffff;
-    --surface-2: #f4f3ef;
-    --border: #e5e3dc;
-    --border-strong: #c9c6bd;
-    --text: #1a1a1a;
-    --text-dim: #6b6b66;
-    --accent: #2d4a3e;
-    --accent-light: #e8efe9;
-    --danger: #b04a3a;
-    --success: #4a7a5e;
-    --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: var(--sans);
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    padding: 32px 20px;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-  }
-  .container { max-width: 720px; margin: 0 auto; }
+:root {
+  color-scheme: light;
+  --font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --bg: #F5F6F4;
+  --surface: #FFFFFF;
+  --surface-soft: #E9EEF0;
+  --ink: #17212B;
+  --text: #26323C;
+  --muted: #596773;
+  --line: #D3DCE2;
+  --line-strong: #596D7A;
+  --accent: #A94D32;
+  --accent-strong: #8F3F29;
+  --accent-soft: #F5E5DF;
+  --accent-ink: #FFFFFF;
+  --focus: #2F7BC9;
+  --success: #176B4D;
+  --warning: #7A4C00;
+  --font-sm: 13px;
+  --font-md: 16px;
+  --font-lg: 20px;
+  --font-xl: 30px;
+  --font-display: 48px;
+  --leading-sm: 1.45;
+  --leading-md: 1.75;
+  --leading-lg: 1.55;
+  --leading-xl: 1.35;
+  --leading-display: 1.25;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+  --space-6: 64px;
+  --content: 1120px;
+  --measure: 680px;
+  --gutter: 24px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-pill: 999px;
+  --border: 1px;
+  --shadow: 0 8px 24px rgba(23, 33, 43, .10);
+}
 
-  header { margin-bottom: 28px; }
-  .brand {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    margin-bottom: 6px;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #101820;
+    --surface: #1B2731;
+    --surface-soft: #23333F;
+    --ink: #F3F7FA;
+    --text: #E5EDF2;
+    --muted: #AAB8C2;
+    --line: #3B4B58;
+    --line-strong: #8FA4B3;
+    --accent: #F08A73;
+    --accent-strong: #FF9D87;
+    --accent-soft: #472A2B;
+    --accent-ink: #14202A;
+    --focus: #72B4EA;
+    --success: #7CE2B4;
+    --warning: #FFD16A;
+    --shadow: 0 8px 24px rgba(0, 0, 0, .24);
   }
-  .brand-mark {
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    color: var(--accent);
-    padding: 3px 8px;
-    border: 1px solid var(--accent);
-    border-radius: 3px;
-  }
-  h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
-  .sub { color: var(--text-dim); font-size: 13px; margin-top: 4px; }
+}
 
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 22px;
-    margin-bottom: 16px;
-  }
-  .card-title {
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.15em;
-    color: var(--text-dim);
-    text-transform: uppercase;
-    margin-bottom: 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .card-title .req { color: var(--danger); font-size: 10px; letter-spacing: 0; text-transform: none; }
-  .card-title .opt { color: var(--text-dim); font-size: 10px; letter-spacing: 0; text-transform: none; opacity: 0.7; }
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); color: var(--text); font-family: var(--font-family); }
+body { min-width: 320px; margin: 0; background: var(--bg); color: var(--text); font-size: var(--font-md); font-weight: 500; line-height: var(--leading-md); overflow-wrap: break-word; text-wrap: pretty; word-break: normal; }
+@supports (word-break: auto-phrase) { body { word-break: auto-phrase; } }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button, a { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { color: var(--ink); }
+h1 { font-size: var(--font-display); font-weight: 900; line-height: var(--leading-display); }
+h2 { font-size: var(--font-xl); font-weight: 900; line-height: var(--leading-xl); }
+h3 { font-size: var(--font-lg); font-weight: 700; line-height: var(--leading-lg); }
 
-  .field { margin-bottom: 14px; }
-  .field:last-child { margin-bottom: 0; }
-  input[type="text"] {
-    width: 100%;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 11px 13px;
-    border-radius: 6px;
-    font-size: 14px;
-    font-family: var(--sans);
-    transition: border-color 0.15s, background 0.15s;
-  }
-  input[type="text"]:focus { outline: none; border-color: var(--accent); background: var(--surface); }
-  input[type="text"]::placeholder { color: var(--text-dim); opacity: 0.55; }
+.page { width: min(calc(100% - (var(--gutter) * 2)), var(--content)); margin: 0 auto; }
+.site-header { padding: var(--space-4) 0 var(--space-5); border-bottom: var(--border) solid var(--line); }
+.brandline { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
+.brand-mark { display: inline-flex; min-height: 35px; align-items: center; padding: var(--space-2) var(--space-3); border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent); font-size: var(--font-sm); font-weight: 900; letter-spacing: .12em; }
+.sub { max-width: var(--measure); color: var(--muted); font-size: var(--font-md); }
 
-  .channel-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-  .channel-btn {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 11px 8px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 13px;
-    font-family: var(--sans);
-    transition: all 0.15s;
-    text-align: center;
-  }
-  .channel-btn:hover { border-color: var(--border-strong); background: var(--surface); }
-  .channel-btn.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--surface);
-    font-weight: 600;
-  }
-  .channel-meta { display: block; font-size: 10px; margin-top: 2px; opacity: 0.65; font-family: var(--mono); }
+.workspace { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); align-items: start; gap: var(--space-4); padding: var(--space-5) 0; }
+.input-stack, .below { display: grid; gap: var(--space-4); min-width: 0; }
+.result-column { position: sticky; top: var(--space-4); min-width: 0; }
+.card { min-width: 0; padding: var(--space-4); border: var(--border) solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow); }
+.card-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-3); color: var(--ink); font-size: var(--font-lg); font-weight: 700; line-height: var(--leading-lg); }
+.card-title .req, .card-title .opt { color: var(--muted); font-size: var(--font-sm); font-weight: 500; }
+.card-title .req { color: var(--accent); font-weight: 700; }
+.field { display: grid; gap: var(--space-2); }
+.field + .field { margin-top: var(--space-4); }
+.field-label { display: block; color: var(--ink); font-size: var(--font-sm); font-weight: 700; line-height: var(--leading-sm); }
+.ds-input { width: 100%; min-height: 56px; padding: var(--space-3); border: var(--border) solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-size: var(--font-md); line-height: var(--leading-sm); }
+.ds-input:focus { border-color: var(--focus); }
+.ds-input::placeholder { color: var(--muted); opacity: 1; }
 
-  .other-input { display: none; margin-top: 10px; gap: 8px; }
-  .other-input.show { display: grid; grid-template-columns: 1fr 1fr; }
+.channel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.channel-btn { min-width: 0; min-height: 64px; padding: var(--space-2) var(--space-3); border: var(--border) solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: var(--font-md); font-weight: 700; line-height: var(--leading-sm); }
+.channel-btn:hover { border-color: var(--accent); color: var(--accent); }
+.channel-btn.active { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.channel-meta { display: block; margin-top: var(--space-1); color: var(--muted); font-size: var(--font-sm); font-weight: 500; }
+.channel-btn.active .channel-meta { color: inherit; }
+.other-input .field + .field { margin-top: 0; }
+.other-input { display: none; gap: var(--space-3); margin-top: var(--space-4); }
+.other-input.show { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-  .warning {
-    background: rgba(176, 74, 58, 0.06);
-    border: 1px solid rgba(176, 74, 58, 0.25);
-    color: var(--danger);
-    padding: 9px 11px;
-    border-radius: 5px;
-    font-size: 12px;
-    margin-top: 8px;
-  }
+.warning { margin-top: var(--space-2); padding: var(--space-2) var(--space-3); border: var(--border) solid var(--warning); border-radius: var(--radius-sm); background: var(--surface-soft); color: var(--warning); font-size: var(--font-sm); line-height: var(--leading-sm); }
+.campaign-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: end; }
 
-  .campaign-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-  .icon-btn {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text-dim);
-    padding: 0 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 11px;
-    font-family: var(--mono);
-    letter-spacing: 0.05em;
-    transition: all 0.15s;
-    white-space: nowrap;
-  }
-  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+.button { display: inline-flex; min-height: 56px; max-width: 100%; align-items: center; justify-content: center; padding: var(--space-3) var(--space-4); border: var(--border) solid transparent; border-radius: var(--radius-pill); font-size: var(--font-md); font-weight: 700; line-height: var(--leading-sm); text-decoration: none; }
+.icon-btn { background: var(--surface); border-color: var(--line-strong); color: var(--ink); white-space: nowrap; }
+.icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+.button-row { display: grid; grid-template-columns: auto auto; justify-content: start; justify-items: start; gap: var(--space-3); }
+.button-row #copyBtn { grid-column: 1 / -1; }
+.action { flex: 0 1 auto; min-width: 0; min-height: 56px; padding: var(--space-3) var(--space-4); border: var(--border) solid transparent; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-ink); font-size: var(--font-md); font-weight: 700; line-height: var(--leading-sm); }
+.action:hover { background: var(--accent-strong); }
+.action.secondary { border-color: var(--line-strong); background: var(--surface); color: var(--ink); font-weight: 500; }
+.action.secondary:hover { border-color: var(--accent); color: var(--accent); }
+.action:disabled { cursor: not-allowed; border-color: var(--line); background: var(--surface-soft); color: var(--muted); }
 
-  .output-card { background: var(--accent-light); border: 1px solid var(--accent); }
-  .output-card .card-title { color: var(--accent); }
-  .url-display {
-    background: var(--surface);
-    border: 1px solid rgba(45, 74, 62, 0.2);
-    border-radius: 6px;
-    padding: 14px;
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--accent);
-    word-break: break-all;
-    line-height: 1.6;
-    margin-bottom: 12px;
-    min-height: 60px;
-  }
-  .url-display.empty { color: var(--text-dim); font-style: italic; font-family: var(--sans); }
+.output-card { border-color: var(--accent); background: var(--accent-soft); }
+.output-card .card-title { color: var(--accent); }
+.url-display { min-height: 92px; margin-bottom: var(--space-4); padding: var(--space-3); overflow-wrap: anywhere; word-break: break-word; border: var(--border) solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--accent); font-size: var(--font-md); line-height: var(--leading-md); }
+.url-display.empty { color: var(--muted); }
 
-  .button-row { display: flex; gap: 8px; }
-  button.action {
-    flex: 1;
-    background: var(--accent);
-    color: var(--surface);
-    border: none;
-    padding: 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
-    font-family: var(--sans);
-    transition: opacity 0.15s;
-  }
-  button.action:hover { opacity: 0.88; }
-  button.action.secondary { background: var(--surface); color: var(--accent); border: 1px solid var(--accent); font-weight: 500; }
-  button.action:disabled { opacity: 0.3; cursor: not-allowed; }
+details.guide { padding: var(--space-3) var(--space-4); border: var(--border) solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow); }
+details.guide[open] { padding-bottom: var(--space-4); }
+details.guide summary { min-height: 56px; padding: var(--space-3) 0; cursor: pointer; color: var(--ink); font-size: var(--font-md); font-weight: 700; list-style: none; }
+details.guide summary::-webkit-details-marker { display: none; }
+details.guide summary::before { display: inline-block; width: 24px; color: var(--accent); content: '+'; font-size: var(--font-lg); font-weight: 900; }
+details.guide[open] summary::before { content: '−'; }
+.guide-content { display: grid; gap: var(--space-3); padding-top: var(--space-2); color: var(--text); font-size: var(--font-sm); line-height: var(--leading-md); }
+.guide-content ul { margin: 0; padding-left: var(--space-4); }
+.guide-content li + li { margin-top: var(--space-2); }
+.guide-content code { padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); background: var(--surface-soft); color: var(--ink); font-family: var(--font-family); font-size: var(--font-sm); }
 
-  .copied-toast {
-    position: fixed;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%) translateY(-100px);
-    background: var(--success);
-    color: var(--surface);
-    padding: 10px 20px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    transition: transform 0.3s;
-    z-index: 100;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  }
-  .copied-toast.show { transform: translateX(-50%) translateY(0); }
+.history-list { display: grid; padding-right: var(--space-2); max-height: 560px; overflow-y: auto; }
+.history-item { min-width: 0; padding: var(--space-4) 0; border-top: var(--border) solid var(--line); }
+.history-item:first-child { padding-top: 0; border-top: 0; }
+.history-item:last-child { padding-bottom: 0; }
+.history-meta { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-2); margin-bottom: var(--space-2); }
+.history-tags { display: flex; min-width: 0; flex-wrap: wrap; gap: var(--space-2); }
+.tag { max-width: 100%; padding: var(--space-2) var(--space-3); overflow-wrap: anywhere; border-radius: var(--radius-pill); background: var(--surface-soft); color: var(--text); font-size: var(--font-sm); line-height: var(--leading-sm); }
+.history-time { color: var(--muted); font-size: var(--font-sm); white-space: nowrap; }
+.history-url { overflow-wrap: anywhere; word-break: break-word; color: var(--muted); font-size: var(--font-sm); line-height: var(--leading-md); }
+.history-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.history-btn { min-width: 0; min-height: 56px; padding: var(--space-3) var(--space-4); border: var(--border) solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font-size: var(--font-sm); font-weight: 700; }
+.history-btn:hover { border-color: var(--accent); color: var(--accent); }
+.history-btn.danger:hover { border-color: var(--warning); color: var(--warning); }
+.empty-state { padding: var(--space-4); color: var(--muted); font-size: var(--font-sm); text-align: center; }
 
-  .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 380px; overflow-y: auto; }
-  .history-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 12px; transition: border-color 0.15s; }
-  .history-item:hover { border-color: var(--border-strong); }
-  .history-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
-  .history-tags { display: flex; gap: 5px; flex-wrap: wrap; min-width: 0; }
-  .tag {
-    font-family: var(--mono);
-    font-size: 10px;
-    background: var(--surface);
-    color: var(--accent);
-    padding: 2px 6px;
-    border-radius: 3px;
-    letter-spacing: 0.05em;
-    border: 1px solid var(--border);
-  }
-  .tag.campaign { color: var(--text); }
-  .history-time { font-size: 10px; color: var(--text-dim); font-family: var(--mono); white-space: nowrap; }
-  .history-url { font-family: var(--mono); font-size: 11px; color: var(--text-dim); word-break: break-all; line-height: 1.5; }
-  .history-actions { display: flex; gap: 6px; margin-top: 8px; }
-  .history-btn {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text-dim);
-    padding: 4px 10px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 11px;
-    font-family: var(--mono);
-  }
-  .history-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .history-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
-  .empty-state { color: var(--text-dim); text-align: center; padding: 24px; font-size: 13px; }
+footer { padding: var(--space-5) 0 var(--space-6); color: var(--muted); font-size: var(--font-sm); text-align: center; }
+.copied-toast { position: fixed; white-space: nowrap; top: var(--space-4); left: 50%; z-index: 100; transform: translateX(-50%) translateY(-120px); padding: var(--space-3) var(--space-4); border-radius: var(--radius-pill); background: var(--success); color: var(--surface); font-size: var(--font-md); font-weight: 700; box-shadow: var(--shadow); transition: transform .3s; }
+.copied-toast.show { transform: translateX(-50%) translateY(0); }
 
-  details.guide { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 22px; margin-bottom: 16px; }
-  details.guide[open] { padding-bottom: 22px; }
-  details.guide summary { cursor: pointer; font-size: 13px; color: var(--text-dim); list-style: none; padding: 4px 0; }
-  details.guide summary::-webkit-details-marker { display: none; }
-  details.guide summary::before { content: '+'; font-family: var(--mono); color: var(--accent); margin-right: 8px; display: inline-block; width: 12px; }
-  details.guide[open] summary::before { content: '−'; }
-  .guide-content { margin-top: 12px; font-size: 13px; line-height: 1.7; color: var(--text); }
-  .guide-content code { font-family: var(--mono); font-size: 12px; background: var(--surface-2); padding: 1px 5px; border-radius: 3px; }
-  .guide-content p { margin-bottom: 8px; }
-  .guide-content ul { margin: 8px 0 8px 20px; }
-  .guide-content li { margin-bottom: 4px; }
+@media (max-width: 800px) {
+  .workspace { grid-template-columns: 1fr; }
+  .result-column { position: static; }
+}
 
-  footer { text-align: center; color: var(--text-dim); font-size: 11px; margin-top: 32px; font-family: var(--mono); letter-spacing: 0.08em; }
+@media (max-width: 600px) {
+  :root { --gutter: 16px; --font-xl: 24px; --font-display: 32px; }
+  .site-header { padding-top: var(--space-3); }
+  .brandline { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+  .channel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .other-input.show { grid-template-columns: 1fr; }
+  .campaign-row { grid-template-columns: 1fr; }
+  .icon-btn { width: fit-content; }
+  .button-row { grid-template-columns: auto; }
+  .history-meta { grid-template-columns: 1fr; }
+  .history-time { white-space: normal; }
+}
 
-  @media (max-width: 600px) {
-    .channel-grid { grid-template-columns: repeat(2, 1fr); }
-    h1 { font-size: 22px; }
-    .other-input.show { grid-template-columns: 1fr; }
-  }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
 </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <div class="brand">
+<div class="page">
+  <header class="site-header">
+    <div class="brandline">
       <span class="brand-mark">UTM</span>
       <h1>流入計測URL作成ツール</h1>
     </div>
     <p class="sub">URLとチャネルを指定するだけで、GA4で識別できるトラッキングURLを生成します。</p>
   </header>
 
-  <div class="card">
-    <div class="card-title">遷移先URL <span class="req">必須</span></div>
-    <div class="field">
-      <input type="text" id="targetUrl" placeholder="https://example.com/blog/article-slug">
-      <div id="urlWarning" class="warning" style="display:none;"></div>
-    </div>
-  </div>
+  <main>
+    <div class="workspace">
+      <div class="input-stack">
+        <section class="card" aria-labelledby="target-title">
+          <h2 class="card-title" id="target-title"><label for="targetUrl">遷移先URL</label> <span class="req">必須</span></h2>
+          <div class="field">
+            <input class="ds-input" type="text" id="targetUrl" placeholder="https://example.com/blog/article-slug">
+            <div id="urlWarning" class="warning" role="alert" style="display:none;"></div>
+          </div>
+        </section>
 
-  <div class="card">
-    <div class="card-title">投稿先チャネル <span class="req">必須</span></div>
-    <div class="channel-grid">
-      <button class="channel-btn" data-source="linkedin" data-medium="social">LinkedIn<span class="channel-meta">social</span></button>
-      <button class="channel-btn" data-source="facebook" data-medium="social">Facebook<span class="channel-meta">social</span></button>
-      <button class="channel-btn" data-source="youtrust" data-medium="social">YOUTRUST<span class="channel-meta">social</span></button>
-      <button class="channel-btn" data-source="twitter" data-medium="social">X<span class="channel-meta">social</span></button>
-      <button class="channel-btn" data-source="newsletter" data-medium="email">メルマガ<span class="channel-meta">email</span></button>
-      <button class="channel-btn" data-source="__other__">その他<span class="channel-meta">手入力</span></button>
-    </div>
-    <div class="other-input" id="otherInputs">
-      <input type="text" id="otherSource" placeholder="source ( 例: wantedly )">
-      <input type="text" id="otherMedium" placeholder="medium ( 例: social )">
-    </div>
-  </div>
+        <section class="card" aria-labelledby="channel-title">
+          <h2 class="card-title" id="channel-title">投稿先チャネル <span class="req">必須</span></h2>
+          <div class="channel-grid">
+            <button class="channel-btn" type="button" data-source="linkedin" data-medium="social" aria-pressed="false">LinkedIn<span class="channel-meta">social</span></button>
+            <button class="channel-btn" type="button" data-source="facebook" data-medium="social" aria-pressed="false">Facebook<span class="channel-meta">social</span></button>
+            <button class="channel-btn" type="button" data-source="youtrust" data-medium="social" aria-pressed="false">YOUTRUST<span class="channel-meta">social</span></button>
+            <button class="channel-btn" type="button" data-source="twitter" data-medium="social" aria-pressed="false">X<span class="channel-meta">social</span></button>
+            <button class="channel-btn" type="button" data-source="newsletter" data-medium="email" aria-pressed="false">メルマガ<span class="channel-meta">email</span></button>
+            <button class="channel-btn" type="button" data-source="__other__" aria-pressed="false">その他<span class="channel-meta">手入力</span></button>
+          </div>
+          <div class="other-input" id="otherInputs">
+            <div class="field">
+              <label class="field-label" for="otherSource">source</label>
+              <input class="ds-input" type="text" id="otherSource" placeholder="source ( 例: wantedly )">
+            </div>
+            <div class="field">
+              <label class="field-label" for="otherMedium">medium</label>
+              <input class="ds-input" type="text" id="otherMedium" placeholder="medium ( 例: social )">
+            </div>
+          </div>
+        </section>
 
-  <div class="card">
-    <div class="card-title">キャンペーン名 <span class="opt">任意 / URLから自動生成されます</span></div>
-    <div class="campaign-row">
-      <input type="text" id="campaign" placeholder="URLから自動生成">
-      <button class="icon-btn" id="autoBtn">自動生成</button>
-    </div>
-    <div id="campaignWarning" class="warning" style="display:none;"></div>
-  </div>
+        <section class="card" aria-labelledby="campaign-title">
+          <h2 class="card-title" id="campaign-title"><label for="campaign">キャンペーン名</label> <span class="opt">任意 / URLから自動生成されます</span></h2>
+          <div class="campaign-row">
+            <div class="field">
+              <input class="ds-input" type="text" id="campaign" placeholder="URLから自動生成">
+            </div>
+            <button class="button icon-btn" type="button" id="autoBtn">自動生成</button>
+          </div>
+          <div id="campaignWarning" class="warning" role="alert" style="display:none;"></div>
+        </section>
+      </div>
 
-  <div class="card output-card">
-    <div class="card-title">生成されたURL</div>
-    <div id="urlDisplay" class="url-display empty">上の項目を入力するとここにURLが表示されます</div>
-    <div class="button-row">
-      <button class="action" id="copyBtn" disabled>コピー</button>
-      <button class="action secondary" id="openBtn" disabled>新しいタブで開く</button>
-      <button class="action secondary" id="saveBtn" disabled>履歴に保存</button>
+      <div class="result-column">
+        <section class="card output-card" aria-labelledby="output-title">
+          <h2 class="card-title" id="output-title">生成されたURL</h2>
+          <div id="urlDisplay" class="url-display empty" role="status" aria-live="polite">上の項目を入力するとここにURLが表示されます</div>
+          <div class="button-row">
+            <button class="action" type="button" id="copyBtn" disabled>コピー</button>
+            <button class="action secondary" type="button" id="openBtn" disabled>新しいタブで開く</button>
+            <button class="action secondary" type="button" id="saveBtn" disabled>履歴に保存</button>
+          </div>
+        </section>
+      </div>
     </div>
-  </div>
 
-  <details class="guide">
-    <summary>UTMパラメータとは? ( 初めての方向け )</summary>
-    <div class="guide-content">
-      <p>UTMパラメータはURLの末尾に付ける目印で、Google Analytics(GA4)が「どこから来た流入か」を識別するために使います。ページ表示には一切影響しません。</p>
-      <ul>
-        <li><code>utm_source</code>: 投稿先 ( 例: linkedin, x, newsletter )</li>
-        <li><code>utm_medium</code>: 種別 ( 例: social, email, referral, cpc )</li>
-        <li><code>utm_campaign</code>: 何の発信か ( 例: 記事スラッグ、企画名 )</li>
-      </ul>
-      <p>キャンペーン名は半角小文字・アンダースコア区切りが推奨です。大文字や日本語を使うとGA4側で別データとして集計されてしまう場合があります。</p>
-      <p>自社サイト内のリンクにUTMを付けないでください。セッションが途中でリセットされてデータが壊れます。</p>
-    </div>
-  </details>
+    <div class="below">
+      <details class="guide">
+        <summary>UTMパラメータとは? ( 初めての方向け )</summary>
+        <div class="guide-content">
+          <p>UTMパラメータはURLの末尾に付ける目印で、Google Analytics(GA4)が「どこから来た流入か」を識別するために使います。ページ表示には一切影響しません。</p>
+          <ul>
+            <li><code>utm_source</code>: 投稿先 ( 例: linkedin, x, newsletter )</li>
+            <li><code>utm_medium</code>: 種別 ( 例: social, email, referral, cpc )</li>
+            <li><code>utm_campaign</code>: 何の発信か ( 例: 記事スラッグ、企画名 )</li>
+          </ul>
+          <p>キャンペーン名は半角小文字・アンダースコア区切りが推奨です。大文字や日本語を使うとGA4側で別データとして集計されてしまう場合があります。</p>
+          <p>自社サイト内のリンクにUTMを付けないでください。セッションが途中でリセットされてデータが壊れます。</p>
+        </div>
+      </details>
 
-  <div class="card">
-    <div class="card-title">履歴 ( 直近20件 · ブラウザ内に保存 )</div>
-    <div id="historyList" class="history-list">
-      <div class="empty-state">まだ履歴はありません。生成したURLは「履歴に保存」で記録できます。</div>
+      <section class="card" aria-labelledby="history-title">
+        <h2 class="card-title" id="history-title">履歴 ( 直近20件 · ブラウザ内に保存 )</h2>
+        <div id="historyList" class="history-list">
+          <div class="empty-state">まだ履歴はありません。生成したURLは「履歴に保存」で記録できます。</div>
+        </div>
+      </section>
     </div>
-  </div>
+  </main>
 
   <footer>NO ACCOUNT · NO TRACKING · DATA STORED LOCALLY</footer>
 </div>
 
-<div class="copied-toast" id="toast">コピーしました</div>
+<div class="copied-toast" id="toast" role="status" aria-live="polite">コピーしました</div>
 
 <script>
   const $ = id => document.getElementById(id);
@@ -354,8 +313,12 @@
 
   channelBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      channelBtns.forEach(b => b.classList.remove('active'));
+      channelBtns.forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
       btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
       if (btn.dataset.source === '__other__') {
         otherInputs.classList.add('show');
         selectedSource = otherSource.value.trim() || null;
@@ -589,12 +552,19 @@
     if (!item) return;
     targetUrl.value = item.base;
     const presetSources = ['linkedin','facebook','youtrust','twitter','newsletter'];
-    channelBtns.forEach(b => b.classList.remove('active'));
+    channelBtns.forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-pressed', 'false');
+    });
     if (presetSources.includes(item.source)) {
-      document.querySelector(`[data-source="${item.source}"]`).classList.add('active');
+      const selectedButton = document.querySelector(`[data-source="${item.source}"]`);
+      selectedButton.classList.add('active');
+      selectedButton.setAttribute('aria-pressed', 'true');
       otherInputs.classList.remove('show');
     } else {
-      document.querySelector('[data-source="__other__"]').classList.add('active');
+      const otherButton = document.querySelector('[data-source="__other__"]');
+      otherButton.classList.add('active');
+      otherButton.setAttribute('aria-pressed', 'true');
       otherInputs.classList.add('show');
       otherSource.value = item.source;
       otherMedium.value = item.medium;
@@ -606,7 +576,7 @@
     validateUrl();
     validateCampaign();
     update();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
 
   window.deleteFromHistory = (idx) => {
