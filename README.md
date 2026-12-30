@@ -1,11 +1,19 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="icons/logo-dark.svg">
-  <img src="icons/logo.svg" alt="UTM Builder" height="64">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="icons/logo-dark.svg">
+    <img src="icons/logo.svg" alt="UTM Builder" width="420">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://kazukinakajimacat.github.io/utm-builder-cat/"><b>▶ ツールを開く</b></a>
+</p>
 
 # 流入計測URL作成ツール ( UTM Builder )
 
 LinkedIn・X・Facebook・YOUTRUST・メルマガなどへの投稿用に、GA4で識別できるUTMパラメータ付きURLを生成するシンプルなWebツールです。
+
+**公開ページ：** https://kazukinakajimacat.github.io/utm-builder-cat/
 
 ---
 
